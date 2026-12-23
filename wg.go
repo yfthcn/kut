@@ -109,7 +109,7 @@ func removeOrphanTmp(dir string) {
 			continue
 		}
 		if fi, err := e.Info(); err == nil && time.Since(fi.ModTime()) > time.Minute {
-			if err := os.Remove(filepath.Join(dir, e.Name())); err != nil {
+			if err := os.Remove(filepath.Join(dir, e.Name())); err != nil { //nolint:gosec // G703: dir operatörün -data dizini, ad tmpFile desenine uyan bir dizin girdisi
 				log.Printf("yarım kalmış geçici dosya silinemedi: %v", err)
 			}
 		}
