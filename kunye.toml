@@ -1,0 +1,39 @@
+# kunye.toml — application manifest, Künye 1.3 (yfthcn/kunye: SPEC.md and
+# schema/kunye.schema.json are the source of truth).
+# The version must equal `const version` in main.go; TestKunyeVersion enforces it.
+
+[app]
+name = "kut"
+vendor = "kaktusdev"
+display-name = "Kut"
+version = "0.17.2"
+description = "Self-hosted admin panel for a WireGuard server: devices with QR codes, per-device access rules, live traffic and alerts in a single binary."
+description-tr = "WireGuard sunucusu için yönetim paneli: QR kodlu cihazlar, cihaz bazında erişim kuralları, canlı trafik ve bildirimler tek dosyada."
+kind = "service"
+license = "MIT"
+repository = "https://github.com/yfthcn/kut"
+homepage = "https://kaktusdev.net"
+languages = ["tr", "en"]
+
+[build]
+# Static linux/amd64 and linux/arm64 binaries plus SHA256SUMS.
+command = "make linux"
+artifacts = "dist/"
+
+[run]
+# Normally started by systemd (kut.service), as root.
+command = "kut serve -data /var/lib/kut"
+
+[install]
+# System service: its paths are outside the home directory, see [x-kut].
+uninstall = "sudo kut uninstall -purge"
+
+[x-kut]
+# System-level paths written by `sudo kut install`. <iface> is chosen at install (default wg0).
+bin = "/usr/local/bin/kut"
+data = "/var/lib/kut/"            # removed only with -purge
+extra = [
+  "/etc/systemd/system/kut.service",
+  "/etc/sysctl.d/99-kut.conf",
+  "/etc/wireguard/<iface>.conf",
+]

@@ -1,0 +1,37 @@
+{
+  "access": {
+    "all_ports": "tüm portlar",
+    "all_traffic": "tüm trafik",
+    "day": {
+      "0": "Paz",
+      "1": "Pzt",
+      "2": "Sal",
+      "3": "Çar",
+      "4": "Per",
+      "5": "Cum",
+      "6": "Cmt"
+    },
+    "dst_inactive": "Hedef cihaz kapalı ya da dondurulmuş; sunucuda tanımlı değil.",
+    "dst_not_found": "Hedef cihaz bulunamadı.",
+    "every_day": "her gün",
+    "free_between_devices": "Erişim profili yok: VPN içinde cihazlar arası serbest.",
+    "host_decides": "Erişim profili yok: sunucu portlarına sunucunun kendi güvenlik duvarı (ufw) karar verir; sunucuda yayınlanan servisler (ör. Docker) açık.",
+    "host_mode": "Host kipi (“{policy}” profili): sunucu portlarına sunucunun kendi güvenlik duvarı (ufw) karar verir; sunucuda yayınlanan servisler (ör. Docker) açık.",
+    "ip_available": "Bu IP kullanılabilir.",
+    "isolated_between_devices": "Erişim profili yok: bu cihaz yalnızca sunucuya ulaşır. Diğer cihazlara erişim için profil ata.",
+    "matrix_free": "serbest",
+    "matrix_host": "host güvenlik duvarı; panel (tcp/{port}) ve yayınlanan servisler açık",
+    "matrix_host_mode": "host kipi: host güvenlik duvarı; panel (tcp/{port}) ve yayınlanan servisler açık",
+    "panel_open": "Panel portu host kipindeki ve erişim profili olmayan cihazlara açık.",
+    "ping": "ping (ICMP)",
+    "ping_open": "Sunucuya ping her zaman açık.",
+    "policy_allows": "“{policy}” profili izin veriyor: {rule}",
+    "policy_allows_reverse": "“{policy}” profili izin veriyor: {rule} (karşılıklı kural)",
+    "policy_allows_server": "“{policy}” profili izin veriyor: {rule} (sunucu portları ve sunucuda yayınlanan servisler)",
+    "policy_missing": "(bulunamadı)",
+    "policy_no_rule": "Cihazın profillerindeki (“{policy}”) hiçbir kural bu bağlantıya izin vermiyor.",
+    "policy_off_window": "“{policy}” profilinde izin var ama şu an zaman aralığının dışında: {rule}",
+    "same_device": "Kaynak ve hedef aynı cihaz.",
+    "src_inactive": "Kaynak cihaz kapalı ya da dondurulmuş; sunucuda tanımlı değil."
+  }
+}

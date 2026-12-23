@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: go vet
+        run: go vet ./...
+
+      # Root-only netns tests skip themselves on the non-root runner; the next step runs them.
+      - name: go test
+        run: go test ./...
+
+      # Real iptables and traffic, each test in its own network namespace. A skipped test fails the step.
+      - name: netns tests (root)
+        shell: bash # adds -o pipefail: a failing test is not hidden by tee
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq iptables wireguard-tools socat iproute2
+          go test -c -o "$RUNNER_TEMP/kut.test" .
+          sudo "$RUNNER_TEMP/kut.test" -test.v -test.run '^TestNetns' 2>&1 | tee "$RUNNER_TEMP/netns.log"
+          grep -q -- '--- PASS: TestNetns' "$RUNNER_TEMP/netns.log"
+          if grep -e '--- SKIP' "$RUNNER_TEMP/netns.log"; then echo "netns tests were skipped"; exit 1; fi
+
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
+        with:
+          version: v2.16.0
+
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...

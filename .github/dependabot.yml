@@ -1,0 +1,8 @@
+# Only GitHub Actions: Kut has no Go dependencies. Actions are pinned by commit SHA;
+# Dependabot keeps the SHA and its version comment up to date.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

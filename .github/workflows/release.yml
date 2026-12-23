@@ -1,0 +1,76 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions: {}
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  release:
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Check tag matches version in main.go
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          code_version=$(sed -n 's/^const version = "\(.*\)"$/\1/p' main.go)
+          if [ -z "$code_version" ]; then
+            echo "::error::const version not found in main.go"
+            exit 1
+          fi
+          if [ "$TAG" != "v$code_version" ]; then
+            echo "::error::tag $TAG does not match main.go version v$code_version"
+            exit 1
+          fi
+
+      - name: Build
+        run: make linux
+
+      - name: Extract release notes from CHANGELOG.md
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          v="${TAG#v}"
+          awk -v v="$v" '
+            index($0, "## [" v "]") == 1 { found = 1; next }
+            found && /^## \[/ { exit }
+            found && /^\[[^]]+\]: / { exit }
+            found { print }
+            END { if (!found) exit 1 }
+          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md" || {
+            echo "::error::no section for $v in CHANGELOG.md"
+            exit 1
+          }
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "::error::CHANGELOG.md section for $v is empty"
+            exit 1
+          fi
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" --draft --verify-tag \
+            --title "Kut ${TAG#v}" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            dist/kut-linux-amd64 dist/kut-linux-arm64 dist/SHA256SUMS
