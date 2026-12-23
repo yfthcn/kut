@@ -1,6 +1,27 @@
 import { api, clear, fmtDate, h, s, toast } from './util.js';
 import { t } from './i18n.js';
 
+// Komut başvurusu: `kut` yardım metniyle aynı listeden (cmdref.go) gelir.
+function commandsCard(groups) {
+  return h('section', { class: 'card ref' }, h('h2', {}, t('about.commands')), h('p', { class: 'sm muted' }, t('about.commands_hint')),
+    groups.map((g) => h('div', { class: 'ref-group' }, h('h3', {}, g.title), h('ul', { class: 'ref-list' }, g.commands.map((c) => h('li', {},
+      h('code', { class: 'ref-line' }, c.line.split(/ (?=\[|-)/).flatMap((x, i) => [i ? ' ' : null, h('span', { class: 'ref-part' }, x)])), h('p', { class: 'sm' }, c.desc),
+      c.options ? h('details', { class: 'more-info' }, h('summary', {}, t('about.options')),
+        h('dl', { class: 'ref-opts' }, c.options.flatMap((o) => [h('dt', { class: 'mono' }, o.name), h('dd', {}, o.desc)]))) : null))))));
+}
+
+// Dosya haritası: exists null ise servis o klasörü göremiyordur (/root).
+// Veri dizinindekiler yalnızca adıyla yazılır; kaldırma bilgisi dizinin kendi satırındadır.
+function filesCard(groups, dataDir) {
+  return h('section', { class: 'card ref' }, h('h2', {}, t('about.files')), h('p', { class: 'sm muted' }, t('about.files_hint')),
+    groups.map((g) => h('div', { class: 'ref-group' }, h('h3', {}, g.title),
+      g.paths.some((p) => p.exists === null) ? h('p', { class: 'sm muted' }, t('about.unseen')) : null,
+      h('ul', { class: 'ref-list' }, g.paths.map((p) => { const inData = p.removed === 'purge' && p.path.startsWith(dataDir + '/'); return h('li', { class: 'ref-file' },
+        h('div', {}, h('code', { class: 'ref-line' }, inData ? p.path.slice(dataDir.length + 1) : p.path), h('p', { class: 'sm' }, p.desc)),
+        h('div', { class: 'tags' }, p.exists === false ? h('span', { class: 'tag' }, t('about.absent')) : null,
+          inData ? null : h('span', { class: 'tag' + (p.removed === 'uninstall' ? '' : ' warn') }, t(p.removed === 'uninstall' ? 'about.rm_uninstall' : p.removed === 'purge' ? 'about.rm_purge' : 'about.rm_keep')))); })))));
+}
+
 export default {
   async render(el) {
     const a = await api('GET', '/api/about');
@@ -34,6 +55,7 @@ export default {
           h('p', {}, h('a', { href: a.github, target: '_blank', rel: 'noopener noreferrer' }, '@' + a.github_user)),
           h('p', {}, h('a', { href: a.site, target: '_blank', rel: 'noopener noreferrer' }, a.site_name)),
           h('hr', { class: 'sep' }), h('h2', {}, t('about.updates')), upd, h('div', { class: 'row' }, chk)),
-      ));
+      ),
+      commandsCard(a.commands), filesCard(a.files, a.data_dir));
   },
 };

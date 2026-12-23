@@ -13,7 +13,7 @@ import (
 	"strings"
 )
 
-const version = "0.17.2"
+const version = "0.18.0"
 const defaultData = "/var/lib/kut"
 
 // Varsayılan VPN ağı: wg-easy/OpenVPN varsayılanı olan 10.8.0.0/24 ile ve yaygın ev ağlarıyla (192.168.x, 10.0.0.x) çakışmasın diye.
@@ -22,7 +22,7 @@ const defaultSubnet = "10.77.0.0/24"
 var ifaceRe = regexp.MustCompile(`^[a-zA-Z0-9_=+.-]{1,15}$`)
 
 func usage(lang string) {
-	fmt.Fprint(os.Stderr, T(lang, "cli.usage", map[string]any{"app": appName, "version": version, "tagline": T(lang, "cli.tagline", nil)}))
+	fmt.Fprint(os.Stderr, usageText(lang))
 }
 
 // cliErrText: komut satırında yazılacak hata metni. Kodlu hatalar (ue) lang dilinde yazılır; içlerindeki
@@ -46,7 +46,7 @@ func cliErrText(lang string, err error) string {
 }
 
 // commands: geçerli alt komutlar (yazım hatasında öneri için).
-var commands = []string{"init", "passwd", "serve", "add", "list", "doctor", "2fa-off", "backup", "restore", "install", "uninstall", "version"}
+var commands = commandNames()
 
 // unknownCommand: bilinmeyen alt komut iletisi; düzenleme uzaklığı 2 ya da daha az olan bir komut varsa önerir.
 func unknownCommand(lang, cmd string) string {

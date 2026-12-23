@@ -6,7 +6,7 @@
 name = "kut"
 vendor = "kaktusdev"
 display-name = "Kut"
-version = "0.17.2"
+version = "0.18.0"
 description = "Self-hosted admin panel for a WireGuard server: devices with QR codes, per-device access rules, live traffic and alerts in a single binary."
 description-tr = "WireGuard sunucusu için yönetim paneli: QR kodlu cihazlar, cihaz bazında erişim kuralları, canlı trafik ve bildirimler tek dosyada."
 kind = "service"
@@ -29,11 +29,13 @@ command = "kut serve -data /var/lib/kut"
 uninstall = "sudo kut uninstall -purge"
 
 [x-kut]
-# System-level paths written by `sudo kut install`. <iface> is chosen at install (default wg0).
+# System-level paths written by `sudo kut install`; the registry in code is footprint.go. <iface> is chosen at install (default wg0).
 bin = "/usr/local/bin/kut"
 data = "/var/lib/kut/"            # removed only with -purge
 extra = [
   "/etc/systemd/system/kut.service",
+  "/etc/systemd/system/multi-user.target.wants/kut.service",
+  "/etc/systemd/system/multi-user.target.wants/wg-quick@<iface>.service",
   "/etc/sysctl.d/99-kut.conf",
   "/etc/wireguard/<iface>.conf",
 ]

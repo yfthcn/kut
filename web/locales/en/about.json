@@ -17,6 +17,16 @@
     "tagline": "{tagline}. Single file, zero dependencies.",
     "links": "Links",
     "github": "GitHub: {repo}",
-    "updates": "Updates"
+    "updates": "Updates",
+    "commands": "Commands",
+    "commands_hint": "These run in the server’s terminal; they cannot be run from the panel.",
+    "options": "Options",
+    "files": "Files",
+    "files_hint": "Every place Kut uses on the server, and what happens to it on uninstall.",
+    "absent": "not present",
+    "rm_uninstall": "Removed on uninstall",
+    "rm_purge": "Removed only with -purge",
+    "rm_keep": "Not removed by Kut",
+    "unseen": "For security the service cannot see this folder, so whether the files exist is not shown here."
   }
 }

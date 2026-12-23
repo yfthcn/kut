@@ -17,6 +17,16 @@
     "tagline": "{tagline}. Tek dosya, sıfır bağımlılık.",
     "links": "Bağlantılar",
     "github": "GitHub: {repo}",
-    "updates": "Güncelleme"
+    "updates": "Güncelleme",
+    "commands": "Komutlar",
+    "commands_hint": "Bunlar sunucunun terminalinde çalışır, panelden çalıştırılamaz.",
+    "options": "Seçenekler",
+    "files": "Dosyalar",
+    "files_hint": "Kut’un sunucuda kullandığı bütün yerler ve kaldırınca ne oldukları.",
+    "absent": "şu an yok",
+    "rm_uninstall": "Kaldırınca silinir",
+    "rm_purge": "Yalnızca -purge ile silinir",
+    "rm_keep": "Kut silmez",
+    "unseen": "Servis bu klasörü güvenlik gereği göremez; dosyaların var olup olmadığı burada gösterilmez."
   }
 }

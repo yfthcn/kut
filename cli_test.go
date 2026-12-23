@@ -303,8 +303,8 @@ func TestFlagUsageLanguage(t *testing.T) {
 		}
 	}
 	for _, l := range langs {
-		u := T(l, "cli.usage", map[string]any{"app": "Kut", "version": "9.9.9", "tagline": "x"})
-		for _, w := range []string{"Kut 9.9.9", "kut init", "-lang tr|en", "kut doctor", "kut restore"} {
+		u := usageText(l)
+		for _, w := range []string{"Kut " + version, "kut init", "-lang tr|en", "kut doctor", "kut restore"} {
 			if !strings.Contains(u, w) {
 				t.Errorf("%s: kullanım metninde %q yok", l, w)
 			}

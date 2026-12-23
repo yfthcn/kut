@@ -4,6 +4,8 @@ import (
 	"embed"
 	"errors"
 	"fmt"
+	"io"
+	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -82,6 +84,10 @@ type uninstallPlan struct {
 	Files   []string // silinecek dosyalar
 	UFWPort int      // >0: Kut kurulumunun eklediği ufw kuralı
 	Purge   bool     // veri dizini de silinir
+	Root    string   // dosya yollarının ön eki (gerçek kullanımda "/")
+	Links   []string // units'in açılış bağlantıları; systemctl disable siler, denetim kalmadığına bakar
+	Port    int      // WireGuard portu (ufw izninin denetimi için)
+	PubKey  string   // sunucunun açık anahtarı: /root'taki cihaz dosyaları bununla tanınır
 }
 
 // planUninstall: kaldırılacakları veri dizinindeki server.json'dan çıkarır. Yalnızca okur. root: dosya yollarının ön
@@ -92,17 +98,18 @@ type uninstallPlan struct {
 // dosyası da ancak Kut'un yolunda (ConfPath, /etc/wireguard/<arayüz>.conf ya da dry-run'da veri dizini), düzenli bir
 // dosyaysa ve Kut'un yazdığı başlıkla başlıyorsa silinir.
 func planUninstall(root, data string, purge bool, now time.Time) uninstallPlan {
-	p := uninstallPlan{Data: data, Purge: purge}
+	p := uninstallPlan{Data: data, Purge: purge, Root: root, Links: []string{filepath.Join(root, unitLink)}}
 	p.Units = []string{"kut"}
 	p.Files = []string{
-		filepath.Join(root, "etc/systemd/system/kut.service"),
-		filepath.Join(root, "usr/local/bin/kut"),
-		filepath.Join(root, "etc/sysctl.d/99-kut.conf"),
+		filepath.Join(root, unitFile),
+		filepath.Join(root, binFile),
+		filepath.Join(root, sysctlFile),
 	}
 	var s Server
 	if err := loadJSON(serverPath(data), &s); err == nil && ifaceRe.MatchString(s.Iface) {
-		p.Backup = filepath.Join(root, "root", "kut-uninstall-"+now.Format("20060102-150405")+".tar.gz")
-		p.Iface = s.Iface
+		p.Backup = filepath.Join(root, rootDir, "kut-uninstall-"+now.Format("20060102-150405")+".tar.gz")
+		p.Iface, p.Port, p.PubKey = s.Iface, s.Port, s.PublicKey
+		p.Links = append(p.Links, filepath.Join(root, wgUnitLink(s.Iface)))
 		p.Units = append(p.Units, "wg-quick@"+p.Iface)
 		conf := filepath.Clean(s.ConfPath)
 		if conf == wgConfPath(p.Iface) || filepath.Dir(conf) == filepath.Clean(data) {
@@ -282,8 +289,200 @@ func (p uninstallPlan) run(lang string) error {
 	if p.Purge {
 		warn("rm -r "+p.Data, os.RemoveAll(p.Data))
 	}
-	fmt.Println(T(lang, "cli.uninstall.done", nil))
+	return p.report(lang, os.Stdout, p.leftovers(lang))
+}
+
+// report: denetimin sonucunu yazar. Silinmesi gereken bir şey kaldıysa hata döner (çıkış kodu 1); bilerek bırakılanlar
+// her durumda listelenir.
+func (p uninstallPlan) report(lang string, w io.Writer, left []string) error {
+	list := func(head string, items []string) {
+		if len(items) == 0 {
+			return
+		}
+		_, _ = fmt.Fprintln(w, "\n"+T(lang, head, nil))
+		for _, it := range items {
+			_, _ = fmt.Fprintln(w, "  - "+it)
+		}
+	}
+	if len(left) == 0 {
+		_, _ = fmt.Fprintln(w, T(lang, "cli.uninstall.done", nil), T(lang, "cli.uninstall.verified", nil))
+	}
+	list("cli.uninstall.left_head", left)
+	list("cli.uninstall.kept_head", p.kept(lang))
+	if len(left) > 0 {
+		return errors.New(T(lang, "cli.uninstall.left_err", map[string]any{"n": len(left)}))
+	}
 	return nil
+}
+
+// leftovers: planın silmesi gereken ama hâlâ duran her şey. Denetlenemeyen kalem de listeye girer: bakılamayan yer
+// "temiz" sayılmaz.
+func (p uninstallPlan) leftovers(lang string) []string {
+	left := p.leftFiles()
+	unchecked := func(what string, err error) {
+		left = append(left, T(lang, "cli.uninstall.unchecked", map[string]any{"what": what, "err": err.Error()}))
+	}
+	for _, u := range p.Units {
+		out, err := run(5*time.Second, "systemctl", "show", "-p", "ActiveState", "--value", u)
+		switch st := strings.TrimSpace(string(out)); {
+		case err != nil:
+			unchecked(u, err)
+		case st != "inactive" && st != "failed":
+			left = append(left, T(lang, "cli.uninstall.left_unit", map[string]any{"unit": u, "state": st}))
+		}
+	}
+	if p.Iface == "" { // server.json yok: WireGuard'a dokunulmadı; Kut'un yazdığı bir yapılandırma duruyorsa söylenir
+		confs, _ := filepath.Glob(filepath.Join(p.Root, wgConfPath("*")))
+		for _, f := range confs {
+			if kutManaged(f) {
+				left = append(left, T(lang, "cli.uninstall.left_wg", map[string]any{"path": f, "data": p.Data}))
+			}
+		}
+	} else {
+		if _, err := net.InterfaceByName(p.Iface); err == nil {
+			left = append(left, T(lang, "cli.uninstall.left_iface", map[string]any{"iface": p.Iface}))
+		}
+	}
+	for _, f := range []struct {
+		fn          iptFn
+		bin, family string
+	}{{ipt, "iptables", "IPv4"}, {ipt6, "ip6tables", "IPv6"}} {
+		if _, err := exec.LookPath(f.bin); err != nil {
+			continue
+		}
+		if f.family == "IPv6" {
+			if _, err := os.Stat("/proc/net/if_inet6"); err != nil {
+				continue // çekirdekte IPv6 kapalı: kural da olamaz
+			}
+		}
+		rules, err := kutRules(f.fn)
+		for _, r := range rules {
+			left = append(left, T(lang, "cli.uninstall.left_rule", map[string]any{"family": f.family, "rule": r}))
+		}
+		if err != nil {
+			unchecked(f.bin, err)
+		}
+	}
+	if p.UFWPort > 0 { // Kut yalnızca "port/udp" kuralını ekler; protokolsüz "port" kuralı kullanıcınındır
+		rules, err := ufwRules(p.UFWPort)
+		if err != nil {
+			unchecked("ufw", err)
+		} else if own := strconv.Itoa(p.UFWPort) + "/udp"; slices.Contains(rules, own) {
+			left = append(left, T(lang, "cli.uninstall.left_ufw", map[string]any{"rule": own}))
+		}
+	}
+	return left
+}
+
+// leftFiles: silinmesi gereken dosya, bağlantı ve (-purge) veri dizininden hâlâ duranlar.
+func (p uninstallPlan) leftFiles() []string {
+	paths := slices.Concat(p.Files, p.Links)
+	if p.Purge {
+		paths = append(paths, p.Data)
+	}
+	return slices.DeleteFunc(paths, func(f string) bool {
+		_, err := os.Lstat(f)
+		return errors.Is(err, os.ErrNotExist)
+	})
+}
+
+// kept: Kut'un bilerek silmediği ve kullanıcının bilmesi gereken yerler.
+func (p uninstallPlan) kept(lang string) []string {
+	var out []string
+	add := func(key, path string) {
+		out = append(out, T(lang, "cli.uninstall."+key, map[string]any{"path": path}))
+	}
+	exists := func(f string) bool { _, err := os.Lstat(f); return err == nil }
+	if !p.Purge && exists(serverPath(p.Data)) { // yalnızca gerçek bir Kut veri dizini: yanlış -data için silme komutu önerilmez
+		add("kept_data", p.Data)
+	}
+	if p.Iface != "" {
+		if f := filepath.Join(p.Root, wgConfPath(p.Iface)); !slices.Contains(p.Files, f) && exists(f) {
+			add("kept_conf", f)
+		}
+	}
+	if p.Backup != "" && exists(p.Backup) {
+		add("kept_backup", p.Backup)
+	}
+	old, _ := filepath.Glob(filepath.Join(p.Root, rootDir, "kut-*"))
+	for _, f := range old {
+		if f != p.Backup {
+			add("kept_old", f)
+		}
+	}
+	confs, _ := filepath.Glob(filepath.Join(p.Root, rootDir, "*.conf"))
+	for _, f := range confs {
+		if !slices.Contains(old, f) && p.PubKey != "" && fileContains(f, p.PubKey) {
+			add("kept_device", f)
+		}
+	}
+	if p.Port > 0 {
+		rules, err := ufwRules(p.Port)
+		if err != nil {
+			out = append(out, T(lang, "cli.uninstall.unchecked", map[string]any{"what": "ufw", "err": err.Error()}))
+		}
+		for _, r := range rules {
+			if p.UFWPort != p.Port || r != strconv.Itoa(p.Port)+"/udp" { // Kut'un kendi kuralı leftovers'ta denetlenir
+				out = append(out, T(lang, "cli.uninstall.kept_ufw", map[string]any{"rule": r}))
+			}
+		}
+	}
+	return append(out, T(lang, "cli.uninstall.kept_pkgs", nil))
+}
+
+// fileContains: küçük (≤64 KB), düzenli bir dosyada metin arar; bağlantı izlenmez.
+func fileContains(path, sub string) bool {
+	st, err := os.Lstat(path)
+	if err != nil || !st.Mode().IsRegular() || st.Size() > 64<<10 {
+		return false
+	}
+	b, err := os.ReadFile(path) //nolint:gosec // G304: /root/*.conf, root operatörün kendi dosyaları; içerik yazdırılmaz
+	return err == nil && strings.Contains(string(b), sub)
+}
+
+// ufwRules: ufw'ye port için eklenmiş izinler, yazıldıkları biçimde ("51820/udp" ya da "51820"); ufw kapalıyken de
+// eklenmiş kuralları gösterir. ufw kurulu değilse boş döner.
+func ufwRules(port int) ([]string, error) {
+	if _, err := exec.LookPath("ufw"); err != nil {
+		return nil, nil //nolint:nilerr // ufw yok: izin de yok
+	}
+	out, err := run(15*time.Second, "ufw", "show", "added")
+	if err != nil {
+		return nil, err
+	}
+	return ufwAdded(string(out), port), nil
+}
+
+func ufwAdded(out string, port int) []string {
+	var rules []string
+	n := strconv.Itoa(port)
+	for l := range strings.Lines(out) {
+		f := strings.Fields(l)
+		if len(f) >= 3 && f[0] == "ufw" && f[1] == "allow" && (f[2] == n || f[2] == n+"/udp") && (len(f) == 3 || f[3] == "comment") {
+			rules = append(rules, f[2])
+		}
+	}
+	return rules
+}
+
+// kutRules: filter ve nat tablolarında Kut'a ait (KUT-* zinciri ya da kut: etiketi) kalan satırlar.
+func kutRules(ipt iptFn) ([]string, error) {
+	var left []string
+	for _, table := range []string{"filter", "nat"} {
+		out, err := ipt(table, "-S")
+		if err != nil {
+			if strings.Contains(err.Error(), "does not exist") {
+				continue // çekirdekte bu tablo yok (ör. IPv6 nat): kural da olamaz
+			}
+			return left, err
+		}
+		for l := range strings.Lines(string(out)) {
+			if l = strings.TrimSpace(l); strings.Contains(l, "KUT-") || strings.Contains(l, "kut:") {
+				left = append(left, l)
+			}
+		}
+	}
+	return left, nil
 }
 
 // removeKutFirewall: Kut'un iskelet kurallarını ve KUT-* zincirlerini kaldırır. İskelet kuralları -S çıktısından

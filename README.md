@@ -31,7 +31,7 @@ A single-binary admin panel for WireGuard. Go standard library only, zero depend
 The binary carries the installer (`install.sh` and `kut.service` are embedded), so a release is just the binary and `SHA256SUMS`:
 
 ```sh
-V=0.17.2; A=amd64            # or arm64
+V=0.18.0; A=amd64            # or arm64
 curl -fLO https://github.com/yfthcn/kut/releases/download/v$V/kut-linux-$A
 curl -fLO https://github.com/yfthcn/kut/releases/download/v$V/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS     # must print "kut-linux-amd64: OK"
@@ -85,7 +85,9 @@ sudo kut uninstall -purge       # also deletes /var/lib/kut (devices, keys, acco
 sudo ./install.sh --uninstall   # same thing from the source tree
 ```
 
-Before anything is removed, an **encrypted** backup is written to `/root/kut-uninstall-<date>.tar.gz` (password from `KUT_BACKUP_PASSWORD`, otherwise asked twice; restore it with `kut restore -f`). Then `kut` and `wg-quick@wg0` are stopped and disabled, and `/etc/systemd/system/kut.service`, `/usr/local/bin/kut`, `/etc/sysctl.d/99-kut.conf`, the WireGuard config (only if it is the file Kut wrote, recognised by its `# Managed by Kut` header), all `KUT-*` chains and Kut's jumps in `INPUT`, `FORWARD` and nat `POSTROUTING` (IPv4 and IPv6) are removed. The ufw rule for the WireGuard port is removed only if Kut's installer added it (it records this in `/var/lib/kut/ufw-port`); other ufw and Docker rules are never touched. `net.ipv4.ip_forward` stays on until the next reboot because other services may rely on it. Without a readable `server.json` the command does not touch any WireGuard unit or config (the `wg0` it would guess may belong to something else) and takes no backup; `-purge` only accepts a directory that contains Kut's `server.json`. If the interface is still up after stopping the units, the firewall rules are left in place rather than opening forwarding, and the command tells you to run `wg-quick down` first.
+Before anything is removed, an **encrypted** backup is written to `/root/kut-uninstall-<date>.tar.gz` (password from `KUT_BACKUP_PASSWORD`, otherwise asked twice; restore it with `kut restore -f`). Then `kut` and `wg-quick@wg0` are stopped and disabled, and `/etc/systemd/system/kut.service`, `/usr/local/bin/kut`, `/etc/sysctl.d/99-kut.conf`, the WireGuard config (only if it is the file Kut wrote, recognised by its `# Managed by Kut` header), all `KUT-*` chains and Kut's jumps in `INPUT`, `FORWARD` and nat `POSTROUTING` (IPv4 and IPv6) are removed. The ufw rule for the WireGuard port is removed only if Kut's installer added it (it records this in `/var/lib/kut/ufw-port`); other ufw and Docker rules are never touched. `net.ipv4.ip_forward` stays on until the next reboot because other services may rely on it. Without a readable `server.json` the command does not touch any WireGuard unit or config (the `wg0` it would guess may belong to something else) and takes no backup; `-purge` only accepts a directory that contains Kut's `server.json`. If the interface is still up after stopping the units, the firewall rules are left in place rather than opening forwarding, and the command says so; restarting the server clears both.
+
+At the end the command checks its own work: services, the interface, firewall rules, its ufw rule and its files. Anything that remains, or could not be checked, is listed and the exit code is 1. It also lists what it leaves on purpose: the data directory without `-purge`, `kut-*` files and device configs with private keys in `/root`, a ufw rule it has no record of adding, and the `wireguard` and `iptables` packages.
 
 ## Interface
 
@@ -102,7 +104,7 @@ Bottom navigation bar on phones, side menu on desktop. Dark/light theme. Live up
 | **Server** | WireGuard status, firewall skeleton and generated rules, masked `wg0.conf`, re-apply. |
 | **Settings** | Endpoint, port, DNS, MTU, keepalive, private-network block, update check (optional), password. |
 | **Activity** | Who did what, and when. |
-| **About** | Version, build, GitHub/site links, manual update check. |
+| **About** | Version, build, GitHub/site links, manual update check, all commands with their options, and every file Kut uses on the server. |
 
 Editing the raw `wg0.conf`/PostUp is deliberately not possible: one wrong line can lock you out of the VPN.
 
@@ -215,7 +217,7 @@ Every record is written atomically and its previous version is kept as `.bak` (e
 | `kut backup [-o file.tar.gz] [-encrypt]` | Backup of settings, devices, profiles and log (0600). **Contains the private key**; `-encrypt` encrypts it with a password (reads `KUT_BACKUP_PASSWORD`, otherwise asks). |
 | `kut restore -f file.tar.gz [-force] [-endpoint X]` | Restores a backup (asks for the password if encrypted); works while the service is stopped and keeps old files as `.bak`. `-endpoint` changes the endpoint when moving servers. |
 | `kut install [--endpoint X --port N --subnet CIDR --iface NAME --device NAME --lang tr\|en --yes]` | Installs or upgrades this binary as a service (runs the embedded `install.sh`; root). |
-| `kut uninstall [-purge] [-yes] [-dry-run]` | Removes Kut after writing an encrypted backup to `/root`; `-purge` also deletes the data directory. |
+| `kut uninstall [-purge] [-yes] [-dry-run]` | Removes Kut after writing an encrypted backup to `/root`, then checks for leftovers (exit code 1 if any); `-purge` also deletes the data directory. |
 | `kut version` | Prints the version. |
 
 CLI language: `-lang tr|en`, otherwise `KUT_LANG`, `LC_ALL`, `LC_MESSAGES`, `LANG`, then the server default language, then Turkish. `kut init -lang en` also sets the server default language.

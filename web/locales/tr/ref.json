@@ -1,0 +1,103 @@
+{
+  "cmdref": {
+    "list": {
+      "args": "",
+      "desc": "Cihazları durumu, IP adresi ve profiliyle listeler."
+    },
+    "add": {
+      "args": "-name AD [-note NOT] [-ip IP] [-internet] [-policy PROFİL] [-expires 8h|3d|2w] [-o dosya.conf] [-no-qr]",
+      "desc": "Çalışan servise cihaz ekler, yapılandırmasını yazar ve QR kodunu terminale çizer."
+    },
+    "doctor": {
+      "args": "[-json]",
+      "desc": "Kurulumu denetler ve sorunlara çözüm önerir. Hata varsa çıkış kodu 1 olur."
+    },
+    "passwd": {
+      "args": "[-user HESAP]",
+      "desc": "Panel parolasını değiştirir. Parola unutulduğunda da bu kullanılır."
+    },
+    "2fa-off": {
+      "args": "[-user HESAP]",
+      "desc": "İki adımlı doğrulamayı kapatır (telefon kaybolduysa)."
+    },
+    "backup": {
+      "args": "[-o dosya.tar.gz] [-encrypt]",
+      "desc": "Ayarları ve cihazları yedekler. Yedek gizli anahtarları içerir; -encrypt parolayla şifreler."
+    },
+    "restore": {
+      "args": "-f dosya.tar.gz [-force] [-endpoint YENİ-IP|ALAN-ADI]",
+      "desc": "Yedeği geri yükler. Önce servisi durdur: sudo systemctl stop kut"
+    },
+    "install": {
+      "args": "[--endpoint X] [--port N] [--subnet CIDR] [--iface AD] [--device AD] [--lang tr|en] [--yes]",
+      "desc": "Kut’u servis olarak kurar ya da yükseltir. İndirilen yeni sürümün dosyasıyla çalıştırılır.",
+      "endpoint": "sunucunun genel IP’si veya alan adı",
+      "device": "kurulumda eklenecek ilk cihazın adı",
+      "lang": "kurulumun ve sunucunun dili: tr | en",
+      "yes": "soru sorma, varsayılanları kullan"
+    },
+    "uninstall": {
+      "args": "[-purge] [-yes] [-dry-run]",
+      "desc": "Kut’u kaldırır, sonra geride kalan var mı diye denetler ve listeler. Önce şifreli bir yedek yazar. VPN kapanır."
+    },
+    "init": {
+      "args": "-endpoint IP|ALAN-ADI [-port 51820] [-subnet 10.77.0.0/24] [-iface wg0] [-lang tr|en] [-dry-run] [-force] [-allow-overlap]",
+      "desc": "Sunucu anahtarlarını ve WireGuard yapılandırmasını oluşturur. Kurulum bunu kendisi çalıştırır."
+    },
+    "serve": {
+      "args": "[-listen ADRES:PORT] [-dry-run]",
+      "desc": "Paneli başlatır. Bunu systemd servisi çalıştırır."
+    },
+    "version": {
+      "args": "",
+      "desc": "Sürümü yazar."
+    },
+    "service": {
+      "status": "Servis çalışıyor mu, gösterir.",
+      "restart": "Servisi yeniden başlatır; VPN bağlantıları kopmaz.",
+      "logs": "Son 100 günlük satırını gösterir."
+    },
+    "group": {
+      "daily": "Günlük kullanım",
+      "account": "Hesap kurtarma",
+      "backup": "Yedek",
+      "setup": "Kurulum ve kaldırma",
+      "service": "Servis"
+    },
+    "usage": "Kullanım:",
+    "common": "Ortak seçenekler (install ve version hariç): -data DİZİN (varsayılan /var/lib/kut), -lang tr|en",
+    "more": "Bir komutun seçenekleri: kut KOMUT -h"
+  },
+  "foot": {
+    "group": {
+      "system": "Program ve sistem",
+      "wireguard": "WireGuard",
+      "data": "Veriler",
+      "root": "Yönetici klasörü (/root)"
+    },
+    "bin": "Kut programı",
+    "unit": "Servis tanımı",
+    "unit_link": "Servisin açılışta başlamasını sağlayan bağlantı",
+    "sysctl": "IP yönlendirme ayarı",
+    "wgconf": "WireGuard yapılandırması; sunucunun gizli anahtarı içinde",
+    "wg_link": "VPN’in açılışta başlamasını sağlayan bağlantı",
+    "data": "Veri dizini; aşağıdakilerin hepsi içinde",
+    "server": "Sunucu ayarları ve anahtarları",
+    "peers": "Cihazlar",
+    "policies": "Erişim profilleri",
+    "admin": "Sahip hesabı (parola özeti)",
+    "users": "Diğer hesaplar",
+    "notify": "Bildirim ayarları",
+    "maint": "Yedek ve saklama ayarları",
+    "activity": "Etkinlik günlüğü",
+    "history": "Trafik geçmişi",
+    "bak": "Kayıtların bir önceki hâli",
+    "backups": "Otomatik ve elle alınan yedekler",
+    "logs": "Arşivlenen günlükler",
+    "schema_backup": "Sürüm geçişinden önceki veri kopyası",
+    "ufw_marker": "Kurulum ufw’de port açtıysa izin kaydı",
+    "socket": "Komutların servisle konuştuğu soket",
+    "uninstall_backup": "Kaldırmadan önce yazılan şifreli yedek",
+    "device_conf": "Kurulumda eklenen ilk cihazın dosyası; gizli anahtar içerir. Cihazı kurduktan sonra sil"
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "cmdref": {
+    "list": {
+      "args": "",
+      "desc": "Lists devices with their state, IP address and profile."
+    },
+    "add": {
+      "args": "-name NAME [-note NOTE] [-ip IP] [-internet] [-policy PROFILE] [-expires 8h|3d|2w] [-o file.conf] [-no-qr]",
+      "desc": "Adds a device to the running service, prints its configuration and draws the QR code in the terminal."
+    },
+    "doctor": {
+      "args": "[-json]",
+      "desc": "Checks the installation and suggests fixes. The exit code is 1 when there are errors."
+    },
+    "passwd": {
+      "args": "[-user ACCOUNT]",
+      "desc": "Sets a panel password. Also the way back in after a forgotten password."
+    },
+    "2fa-off": {
+      "args": "[-user ACCOUNT]",
+      "desc": "Turns off two-factor authentication (for a lost phone)."
+    },
+    "backup": {
+      "args": "[-o file.tar.gz] [-encrypt]",
+      "desc": "Backs up settings and devices. The backup contains private keys; -encrypt protects it with a password."
+    },
+    "restore": {
+      "args": "-f file.tar.gz [-force] [-endpoint NEW-IP|HOSTNAME]",
+      "desc": "Restores a backup. Stop the service first: sudo systemctl stop kut"
+    },
+    "install": {
+      "args": "[--endpoint X] [--port N] [--subnet CIDR] [--iface NAME] [--device NAME] [--lang tr|en] [--yes]",
+      "desc": "Installs or upgrades Kut as a service. Run it with the newly downloaded file.",
+      "endpoint": "public IP or hostname of the server",
+      "device": "name of the first device to add during installation",
+      "lang": "language of the installer and the server: tr | en",
+      "yes": "ask nothing, use the defaults"
+    },
+    "uninstall": {
+      "args": "[-purge] [-yes] [-dry-run]",
+      "desc": "Removes Kut, then checks for leftovers and lists them. Writes an encrypted backup first. The VPN goes down."
+    },
+    "init": {
+      "args": "-endpoint IP|HOSTNAME [-port 51820] [-subnet 10.77.0.0/24] [-iface wg0] [-lang tr|en] [-dry-run] [-force] [-allow-overlap]",
+      "desc": "Creates the server keys and the WireGuard configuration. The installer runs it for you."
+    },
+    "serve": {
+      "args": "[-listen ADDR:PORT] [-dry-run]",
+      "desc": "Starts the panel. The systemd service runs it."
+    },
+    "version": {
+      "args": "",
+      "desc": "Prints the version."
+    },
+    "service": {
+      "status": "Shows whether the service is running.",
+      "restart": "Restarts the service; VPN connections stay up.",
+      "logs": "Shows the last 100 log lines."
+    },
+    "group": {
+      "daily": "Everyday use",
+      "account": "Account recovery",
+      "backup": "Backup",
+      "setup": "Install and uninstall",
+      "service": "Service"
+    },
+    "usage": "Usage:",
+    "common": "Common options (except install and version): -data DIR (default /var/lib/kut), -lang tr|en",
+    "more": "Options of a command: kut COMMAND -h"
+  },
+  "foot": {
+    "group": {
+      "system": "Program and system",
+      "wireguard": "WireGuard",
+      "data": "Data",
+      "root": "Administrator folder (/root)"
+    },
+    "bin": "The Kut program",
+    "unit": "Service definition",
+    "unit_link": "Link that starts the service at boot",
+    "sysctl": "IP forwarding setting",
+    "wgconf": "WireGuard configuration; contains the server’s private key",
+    "wg_link": "Link that starts the VPN at boot",
+    "data": "Data directory; everything below is inside it",
+    "server": "Server settings and keys",
+    "peers": "Devices",
+    "policies": "Access profiles",
+    "admin": "Owner account (password hash)",
+    "users": "Other accounts",
+    "notify": "Notification settings",
+    "maint": "Backup and retention settings",
+    "activity": "Activity log",
+    "history": "Traffic history",
+    "bak": "Previous version of a record",
+    "backups": "Automatic and manual backups",
+    "logs": "Archived logs",
+    "schema_backup": "Copy of the data from before a version migration",
+    "ufw_marker": "Note that the installer opened the port in ufw",
+    "socket": "Socket the commands use to talk to the service",
+    "uninstall_backup": "Encrypted backup written before uninstalling",
+    "device_conf": "File of the first device added during installation; contains a private key. Delete it once the device is set up"
+  }
+}

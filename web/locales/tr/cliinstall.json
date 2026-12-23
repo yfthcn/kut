@@ -31,7 +31,27 @@
       "warn": "uyarı: {step}: {err}",
       "done": "Kut kaldırıldı.",
       "bad_data": "{data} silinmiyor: -purge, / dışında mutlak yolda bir Kut veri dizini (server.json içeren) ister",
-      "iface_up": "{iface} arayüzü hâlâ açık; Kut'un güvenlik duvarı kuralları yerinde bırakıldı (sökmek trafiğe yol açabilirdi). Çalıştırın: sudo wg-quick down {iface} && sudo kut uninstall"
+      "iface_up": "{iface} arayüzü hâlâ açık; Kut’un güvenlik duvarı kuralları yerinde bırakıldı (sökmek trafiğe yol açabilirdi). Sunucuyu yeniden başlatmak ikisini de temizler.",
+      "verified": "Denetlendi: Kut’un sildiği yerlerde geride bir şey kalmadı.",
+      "left_head": "Silinemeyenler:",
+      "left_unit": "{unit} servisi hâlâ açık (durum: {state})",
+      "left_iface": "{iface} arayüzü hâlâ açık. Kapatmak için: sudo ip link delete {iface}",
+      "left_rule": "güvenlik duvarı kuralı ({family}): {rule}",
+      "left_ufw": "ufw izni: {rule}. Silmek için: sudo ufw delete allow {rule}",
+      "unchecked": "denetlenemedi ({what}): {err}",
+      "left_err": {
+        "one": "{n} öğe silinemedi ya da denetlenemedi; yukarıdaki listeye bak",
+        "other": "{n} öğe silinemedi ya da denetlenemedi; yukarıdaki listeye bak"
+      },
+      "kept_head": "Bilerek bırakılanlar:",
+      "kept_data": "{path} — verilerin (cihazlar, anahtarlar, hesaplar). Silmek için: sudo rm -r {path}",
+      "kept_backup": "{path} — şimdi yazılan şifreli yedek",
+      "kept_old": "{path} — adı kut- ile başlayan eski dosya; gerekmiyorsa sil",
+      "kept_device": "{path} — bir cihazın GİZLİ ANAHTARI içinde; gerekmiyorsa sil",
+      "kept_conf": "{path} — bu dosyayı Kut yazmamış",
+      "kept_ufw": "ufw izni {rule} — Kut’un eklediğine dair kayıt yok. Silmek için: sudo ufw delete allow {rule}",
+      "kept_pkgs": "wireguard ve iptables paketleri; net.ipv4.ip_forward yeniden başlatmaya kadar açık",
+      "left_wg": "{path} — Kut’un WireGuard yapılandırması. {data} içinde okunabilir server.json olmadığı için WireGuard’a dokunulmadı"
     }
   }
 }

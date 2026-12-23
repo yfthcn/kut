@@ -256,6 +256,19 @@ details.more-info[open] { display: grid; gap: var(--s3); }
 .inet p { margin-top: 2px; }
 .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: var(--t-sm); margin: 0; }
 .kv dt { color: var(--fg-muted); } .kv dd { margin: 0; text-align: right; overflow-wrap: anywhere; min-width: 0; }
+/* Hakkında: komutlar ve dosya haritası */
+.ref { margin-top: var(--s4); gap: var(--s4); }
+.ref-group { display: grid; gap: var(--s2); min-width: 0; }
+.ref-list { list-style: none; margin: 0; padding: 0; }
+.ref-list li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: var(--s3) 0; border-top: 1px solid var(--line); }
+.ref-list p { margin: 0; }
+.ref-line { justify-self: start; display: inline-block; max-width: 100%; overflow-wrap: anywhere; padding: 3px 8px; }
+.ref-part { display: inline-block; max-width: 100%; }
+.ref-list .more-info { border-top: 0; padding-top: 0; }
+.ref-opts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; margin: 0; font-size: var(--t-sm); }
+.ref-opts dt { white-space: nowrap; } .ref-opts dd { margin: 0; color: var(--fg-muted); overflow-wrap: anywhere; }
+.ref-list li.ref-file { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px var(--s4); }
+.ref-file > div:first-child { display: grid; gap: 4px; }
 
 .dev-foot { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .dev-foot > .btn { flex: 1 1 0; }
@@ -478,6 +491,7 @@ body.viewer .mut { display: none !important; }
   .page-head > .btn, .page-head > .row { width: 100%; }
   .page-head > .btn { min-height: 44px; }
   .card { padding: var(--s4); }
+  .ref-list li.ref-file { grid-template-columns: minmax(0, 1fr); }
   .pad { padding: var(--s3) var(--s4) var(--s2); }
   .check-item { padding: 12px var(--s4); }
   .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }

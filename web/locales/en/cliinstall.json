@@ -31,7 +31,27 @@
       "warn": "warning: {step}: {err}",
       "done": "Kut has been removed.",
       "bad_data": "refusing to delete {data}: -purge needs a Kut data directory (with server.json) at an absolute path other than /",
-      "iface_up": "the interface {iface} is still up, so Kut's firewall rules were left in place (removing them could let traffic through). Run: sudo wg-quick down {iface} && sudo kut uninstall"
+      "iface_up": "the interface {iface} is still up, so Kut’s firewall rules were left in place (removing them could let traffic through). Restarting the server clears both.",
+      "verified": "Checked: nothing is left in the places Kut removes.",
+      "left_head": "Could not be removed:",
+      "left_unit": "the service {unit} is still up (state: {state})",
+      "left_iface": "the interface {iface} is still up. To take it down: sudo ip link delete {iface}",
+      "left_rule": "firewall rule ({family}): {rule}",
+      "left_ufw": "ufw rule: {rule}. To delete it: sudo ufw delete allow {rule}",
+      "unchecked": "could not be checked ({what}): {err}",
+      "left_err": {
+        "one": "{n} item could not be removed or checked; see the list above",
+        "other": "{n} items could not be removed or checked; see the list above"
+      },
+      "kept_head": "Left in place on purpose:",
+      "kept_data": "{path} — your data (devices, keys, accounts). To delete it: sudo rm -r {path}",
+      "kept_backup": "{path} — the encrypted backup written just now",
+      "kept_old": "{path} — older file whose name starts with kut-; delete it if you do not need it",
+      "kept_device": "{path} — contains a device’s PRIVATE KEY; delete it if you do not need it",
+      "kept_conf": "{path} — this file was not written by Kut",
+      "kept_ufw": "ufw rule {rule} — no record that Kut added it. To delete it: sudo ufw delete allow {rule}",
+      "kept_pkgs": "the wireguard and iptables packages; net.ipv4.ip_forward stays on until the next reboot",
+      "left_wg": "{path} — Kut’s WireGuard configuration. WireGuard was not touched because there is no readable server.json in {data}"
     }
   }
 }

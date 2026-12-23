@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-23
+
+The About page lists every command and every file Kut uses, and uninstalling now checks its own work. No data format change.
+
+### Added
+
+- About page: a "Commands" section with every `kut` command, what it does and its options, plus the systemd commands for the service.
+- About page: a "Files" section with every path Kut uses on the server, what it is for, whether it exists and what happens to it on uninstall.
+- `kut uninstall` checks the result: services, the WireGuard interface, firewall rules (IPv4 and IPv6), its ufw rule and its files. Anything that remains or cannot be checked is listed and the exit code is 1. What is left on purpose is listed too: the data directory without `-purge`, backups and device files with private keys in `/root`, a ufw rule Kut has no record of adding, and the packages.
+
+### Changed
+
+- `kut` without a command prints each command with its description on its own line; the text comes from the same list as the About page.
+
 ## [0.17.2] - 2026-12-23
 
 The panel is closed from outside the VPN by Kut's own firewall rule, with or without ufw. No data format change.
@@ -136,5 +150,6 @@ versions; their detailed history is not available.
 - Since 0.14, a device without an access profile reaches only the server (and the internet if allowed); device-to-device access is opened with a profile. The setting "Devices without a profile can reach each other" (off by default) restores the 0.13 behaviour.
 - Upgrading from 0.3 (wireguard-gui) moves data from `/var/lib/wireguard-gui` to `/var/lib/kut` and replaces the `WGUI-*` firewall chains with `KUT-*` chains; devices need no change.
 
-[Unreleased]: https://github.com/yfthcn/kut/compare/v0.17.2...HEAD
+[Unreleased]: https://github.com/yfthcn/kut/compare/v0.18.0...HEAD
+[0.18.0]: https://github.com/yfthcn/kut/compare/v0.17.2...v0.18.0
 [0.17.2]: https://github.com/yfthcn/kut/releases/tag/v0.17.2

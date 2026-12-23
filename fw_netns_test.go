@@ -916,9 +916,18 @@ func TestNetnsUninstallFirewall(t *testing.T) {
 		if err := a.syncFirewall(a.srv, peers, pols); err != nil {
 			t.Fatal(err)
 		}
+		if r, err := kutRules(ipt); err != nil || len(r) == 0 {
+			t.Errorf("denetim silinmemiş kuralları görmeli: %q %v", r, err)
+		}
 		removeKutFirewall(ipt)
+		if r, err := kutRules(ipt); err != nil || len(r) != 0 {
+			t.Errorf("denetim: kalan %q %v", r, err)
+		}
 		if haveIP6Tables() {
 			removeKutFirewall(ipt6)
+			if r, err := kutRules(ipt6); err != nil || len(r) != 0 {
+				t.Errorf("denetim (IPv6): kalan %q %v", r, err)
+			}
 		}
 		all := sh(t, "iptables -S; iptables -t nat -S; ip6tables -S 2>/dev/null; ip6tables -t nat -S 2>/dev/null")
 		if strings.Contains(all, "KUT-") || strings.Contains(all, "kut:") || strings.Contains(all, "wg0") {

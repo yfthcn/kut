@@ -183,6 +183,7 @@ func (a *App) handleAbout(w http.ResponseWriter, r *http.Request) {
 		"github": "https://github.com/" + githubUser, "site": siteURL, "site_name": siteName,
 		"started": a.started.Unix(), "data_dir": a.dataDir,
 		"update_check": srv.cfg().UpdateCheck, "update": a.upd.get().in(a.reqLang(r)),
+		"commands": commandView(a.reqLang(r)), "files": footprintView(a.reqLang(r), a.dataDir, srv),
 	})
 }
 
